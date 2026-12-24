@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--policy-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headcount</title>
+<meta name="description" content="How many people are you hiding among? Counts the crowd behind an AnomaPay withdrawal on BNB Chain.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2a44'/%3E%3Ccircle cx='10' cy='11' r='4' fill='%238fe3d0'/%3E%3Ccircle cx='22' cy='11' r='4' fill='%238fe3d0'/%3E%3Ccircle cx='16' cy='21' r='4' fill='%23ff7d9c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<header><b>Headcount</b><nav><a href="#count">Count</a><a href="#bigger">Make it bigger</a><a href="#pool">The pool so far</a><a href="#sees">Who sees what</a><a href="#method">Method</a></nav></header>
+<main>
+<section id="count">
+  <h1>How many people are you hiding among?</h1>
+  <p class="lead">A shielded pool hides you among the other people who used it. This page counts them, for AnomaPay on BNB Chain, before you take money out.</p>
+  <div class="two">
+    <div class="stage">
+      <div class="field" id="field" role="img"></div>
+      <p class="number"><strong id="num"></strong> <span id="numText"></span></p>
+    </div>
+    <form id="plan" autocomplete="off">
+      <label>Token <select id="token"></select></label>
+      <div class="pair">
+        <label>You put in <input id="inAmt" type="number" min="0" step="any" value="100"></label>
+        <label>Days ago <input id="inAge" type="number" min="0" step="any" value="3"></label>
+      </div>
+      <label>You take out <input id="outAmt" type="number" min="0" step="any" value="100"></label>
+      <label>Send it to <select id="to"><option value="new">an address with no link to me</option><option value="same">the address I put it in from</option></select></label>
+      <label>That address already took out <input id="before" type="number" min="0" step="any" value="0"></label>
+      <p class="small">Nothing you type leaves this page. No wallet, no address, no key.</p>
+    </form>
+  </div>
+  <ol id="steps" class="rules"></ol>
+</section>
+
+<section id="bigger">
+  <h2>Make the number bigger</h2>
+  <p class="lead">Each row changes one thing and counts again.</p>
+  <div class="scroll"><table><thead><tr><th>Change</th><th>People left</th><th></th></tr></thead><tbody id="moves"></tbody></table></div>
+  <p id="wait"></p>
+  <p><a class="button" href="https://anomapay.app" target="_blank" rel="noreferrer">Open AnomaPay</a> <button id="copy" type="button">Copy this plan</button></p>
+</section>
+
+<section id="pool">
+  <h2>The pool so far</h2>
+  <p class="lead" id="poolLead"></p>
+  <p class="lead" id="plain"></p>
+  <div class="scroll"><table><thead><tr><th>Token</th><th>Addresses that put it in</th><th>Withdrawals counted</th><th>One person left</th><th>2 to 5 left</th><th>More than 5 left</th><th>Middle value</th></tr></thead><tbody id="poolRows"></tbody></table></div>
+  <div class="two even">
+    <div><h3>What gave them away</h3><p>For the withdrawals with one person left, the rule that got there first.</p><div id="why" class="bars"></div></div>
+    <div><h3>The crowd over time</h3><p id="grownText"></p><svg id="grown" viewBox="0 0 520 200" role="img" aria-label="Addresses that put money in, over time"></svg></div>
+  </div>
+  <p class="small" id="live"></p>
+</section>
+
+<section id="sees">
+  <h2>Who sees what in AnomaPay</h2>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Anyone reading the chain</th><th>The person you pay</th><th>The service that builds the proof</th></tr></thead>
+    <tbody>
+      <tr><th>Money going in: address, token, amount</th><td>sees it</td><td>sees it on the chain</td><td>sees it</td></tr>
+      <tr><th>A payment inside the pool: from, to, amount</th><td>sees that something happened</td><td>sees the amount</td><td>sees it while it works</td></tr>
+      <tr><th>Money coming out: address, token, amount</th><td>sees it</td><td>sees it on the chain</td><td>sees it</td></tr>
+      <tr><th>Which money in became which money out</th><td>can only guess. That guess is the headcount.</td><td>no</td><td>could learn it</td></tr>
+    </tbody></table></div>
+  <p>There is a fourth reader. AnomaPay runs an index so that your wallet can find its payments, and it holds your discovery key. It can tell which notes are yours, but not what is in them.</p>
+  <div class="two even">
+    <div>
+      <h3>Read a Pay Address</h3>
+      <p>A Pay Address looks like noise. It is four public values and a checksum. Paste one, or make a sample, and AnomaPay's own SDK takes it apart here.</p>
+      <textarea id="addr" rows="4" spellcheck="false" aria-label="Pay Address"></textarea>
+      <p><button id="sample" type="button">Make a sample</button> <button id="typo" type="button">Change one letter</button></p>
+    </div>
+    <div><div id="parts" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <h3>Definition</h3>
+  <p>The <b>headcount</b> of a withdrawal is the number of different depositing addresses that a watcher, using public data alone, cannot rule out. One means the watcher has a name. Cryptographers call this an anonymity set.</p>
+  <h3>Rules, in order</h3>
+  <ol>
+    <li><b>Before.</b> Only deposits of the same token made earlier count.</li>
+    <li><b>Enough.</b> The address must have put in at least that much in total.</li>
+    <li><b>Exact amount.</b> If some address put in exactly this much, or this much plus the usual fee, the watcher keeps only those.</li>
+    <li><b>Last day.</b> If some of them put money in during the last day, the watcher keeps only those.</li>
+    <li><b>Same address.</b> If the money went to an address that had put money in, the watcher keeps that one.</li>
+  </ol>
+  <p>A rule that would leave nobody is skipped.</p>
+  <h3>What the number is not</h3>
+  <ul>
+    <li>It is not proof. If somebody was paid inside the pool and then took the money out, every rule points at the wrong person. That is the pool doing its job.</li>
+    <li>One person can use many addresses, so the true crowd can be smaller than the count.</li>
+    <li>A watcher may know more than the chain shows, such as an exchange record or your IP address. The count cannot see that.</li>
+    <li>A watcher can also look for near misses, such as 99 out after 100 in. The count does not, so the suggestions above stay below three quarters of your plan.</li>
+    <li>The first two rules are arithmetic. The third and fourth are habits people have, and they can be wrong.</li>
+  </ul>
+  <h3>Data</h3>
+  <p id="data"></p>
+</section>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

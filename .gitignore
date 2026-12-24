@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# 1.6 MB of public chain logs with real addresses in them. npm run collect makes them again.
+data/raw/
+.DS_Store

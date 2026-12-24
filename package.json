@@ -1,0 +1,16 @@
+{
+  "name": "headcount",
+  "version": "1.0.0",
+  "description": "Counts how many people a watcher could still suspect behind one AnomaPay withdrawal on BNB Chain.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.17.0" },
+  "main": "src/headcount.js",
+  "bin": { "headcount": "bin/headcount.mjs" },
+  "files": ["src", "bin", "data"],
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "collect": "node scripts/collect.mjs",
+    "snapshot": "node scripts/snapshot.mjs"
+  }
+}
